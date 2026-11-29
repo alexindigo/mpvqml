@@ -1,5 +1,7 @@
 #pragma once
 
+#include "mpvqml_export.h"
+
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -15,7 +17,7 @@ struct MpvInitializationStatus {
 
 // GUI-affine admission/completion seam. Positive IDs are local admissions, not
 // native submission status. All terminal replies are owned and queued.
-class MpvControllerIface : public QObject {
+class MPVQML_EXPORT MpvControllerIface : public QObject {
     Q_OBJECT
 public:
     using QObject::QObject;

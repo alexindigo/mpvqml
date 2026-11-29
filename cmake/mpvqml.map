@@ -1,0 +1,17 @@
+# Keep the original unversioned spellings: old binaries bind to these names.
+# The compiler's visibility annotations still decide which members of the
+# installed C++ classes are public. The linker filters everything outside them.
+{
+    global:
+        _ZN9MpvPlayer*;
+        _ZNK9MpvPlayer*;
+        _ZT[ISV]9MpvPlayer;
+        _ZThn*_N9MpvPlayer*;
+        _ZN18MpvControllerIface*;
+        _ZNK18MpvControllerIface*;
+        _ZT[ISV]18MpvControllerIface;
+        _ZN8MpvError16staticMetaObjectE;
+        _Z25qml_register_types_MpvQmlv;
+    local:
+        *;
+};

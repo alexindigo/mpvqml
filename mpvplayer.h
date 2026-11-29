@@ -13,7 +13,7 @@ class MpvLogClient;
 class MpvHookManager;
 
 struct MpvError {
-    Q_GADGET
+    Q_GADGET_EXPORT(MPVQML_EXPORT)
     QML_NAMED_ELEMENT(mpvError)
     QML_UNCREATABLE("mpvError is an error code type")
 public:
@@ -29,7 +29,7 @@ public:
     Q_ENUM(Value)
 };
 
-class MpvPlayer : public QQuickFramebufferObject {
+class MPVQML_EXPORT MpvPlayer : public QQuickFramebufferObject {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QString source READ source WRITE setSource NOTIFY sourceChanged)
@@ -256,32 +256,32 @@ signals:
     void demuxerCacheStateChanged();
     void lastErrorChanged();
 private:
-    struct Private;
+    struct MPVQML_NO_EXPORT Private;
     std::unique_ptr<Private> m_private;
-    void setupPropertyObservers();
-    void syncProperties();
-    void emitError(int code, const QString &message);
-    void failOperation(const QString &operation, int error, const QString &detail = {});
-    void setOwnedProperty(const QString &name, const QVariant &value);
-    void observeOwnedProperty(const QString &name, const QVariant &value);
-    void flushProperty(const QString &name, quint64 revision);
-    void acknowledgeProperty(const QString &name, quint64 revision, int error);
-    void reconcileProperty(const QString &name, quint64 revision, const QVariant &value);
-    void enqueueMedia(const QString &operation, const QString &stateKey, std::function<void()> action);
-    void drainMedia();
-    void supersedeMedia(bool loadsOnly = false);
-    void scanDirectory(const QString &path, const QStringList &filters, const QString &mode, const QString &sort);
-    void dispatchDirectory(quint64 ticket);
-    void submitProperty(const QString &name, const QVariant &value);
-    void submitCommand(const QStringList &params, bool orderedLoad = false);
-    void rendererStatus(quint64 generation, bool ready, int error, const QString &message);
-    void observeWindow(QQuickWindow *window);
-    void detach(bool notify);
+    MPVQML_NO_EXPORT void setupPropertyObservers();
+    MPVQML_NO_EXPORT void syncProperties();
+    MPVQML_NO_EXPORT void emitError(int code, const QString &message);
+    MPVQML_NO_EXPORT void failOperation(const QString &operation, int error, const QString &detail = {});
+    MPVQML_NO_EXPORT void setOwnedProperty(const QString &name, const QVariant &value);
+    MPVQML_NO_EXPORT void observeOwnedProperty(const QString &name, const QVariant &value);
+    MPVQML_NO_EXPORT void flushProperty(const QString &name, quint64 revision);
+    MPVQML_NO_EXPORT void acknowledgeProperty(const QString &name, quint64 revision, int error);
+    MPVQML_NO_EXPORT void reconcileProperty(const QString &name, quint64 revision, const QVariant &value);
+    MPVQML_NO_EXPORT void enqueueMedia(const QString &operation, const QString &stateKey, std::function<void()> action);
+    MPVQML_NO_EXPORT void drainMedia();
+    MPVQML_NO_EXPORT void supersedeMedia(bool loadsOnly = false);
+    MPVQML_NO_EXPORT void scanDirectory(const QString &path, const QStringList &filters, const QString &mode, const QString &sort);
+    MPVQML_NO_EXPORT void dispatchDirectory(quint64 ticket);
+    MPVQML_NO_EXPORT void submitProperty(const QString &name, const QVariant &value);
+    MPVQML_NO_EXPORT void submitCommand(const QStringList &params, bool orderedLoad = false);
+    MPVQML_NO_EXPORT void rendererStatus(quint64 generation, bool ready, int error, const QString &message);
+    MPVQML_NO_EXPORT void observeWindow(QQuickWindow *window);
+    MPVQML_NO_EXPORT void detach(bool notify);
     enum class RequestKind { Command, PropertySet, PropertyRead, Configuration };
-    struct RequestOwner { RequestKind kind; bool caller; QString operation; quint64 propertyRevision = 0; };
+    struct MPVQML_NO_EXPORT RequestOwner { RequestKind kind; bool caller; QString operation; quint64 propertyRevision = 0; };
     enum class Settlement { Reply, Closed };
-    void complete(int id, int error, const QVariant &value, RequestKind kind);
-    void settle(int id, const RequestOwner &owner, int error, const QVariant &value, Settlement settlement);
+    MPVQML_NO_EXPORT void complete(int id, int error, const QVariant &value, RequestKind kind);
+    MPVQML_NO_EXPORT void settle(int id, const RequestOwner &owner, int error, const QVariant &value, Settlement settlement);
     QString m_source;
     bool m_paused = false;
     double m_playbackSpeed = 1.0;
@@ -322,7 +322,7 @@ private:
     QString m_renderErrorString;
     quint64 m_mediaRevision = 0;
     quint64 m_errorRevision = 0;
-    struct DeferredInitAction { QString stateKey; std::function<void()> retry; };
+    struct MPVQML_NO_EXPORT DeferredInitAction { QString stateKey; std::function<void()> retry; };
     QVector<DeferredInitAction> m_deferredInitActions;
     QHash<int, RequestOwner> m_requests;
 };

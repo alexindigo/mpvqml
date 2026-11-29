@@ -109,6 +109,7 @@ private slots:
         const auto end = bytes.indexOf("\n```", start);
         QVERIFY(end > start);
         QQmlEngine engine;
+        engine.addImportPath(QStringLiteral(MPVQML_WHITEBOX_IMPORT_PATH));
         QQmlComponent component(&engine);
         component.setData(bytes.mid(start, end - start), QUrl());
         QTRY_VERIFY(component.isReady() || component.isError());
@@ -172,6 +173,7 @@ private slots:
     void migratedExamplesColdConstruct() {
         QFETCH(QString, file);
         QQmlEngine engine;
+        engine.addImportPath(QStringLiteral(MPVQML_WHITEBOX_IMPORT_PATH));
         QQmlComponent component(&engine, QUrl::fromLocalFile(QStringLiteral(MPVQML_EXAMPLES_DIR) + "/" + file));
         QTRY_VERIFY_WITH_TIMEOUT(component.isReady() || component.isError(), 5000);
         QVERIFY2(component.isReady(), qPrintable(component.errorString()));
@@ -220,6 +222,7 @@ private slots:
         fixture.close();
 
         QQmlEngine engine;
+        engine.addImportPath(QStringLiteral(MPVQML_WHITEBOX_IMPORT_PATH));
         QQmlComponent component(&engine, QUrl::fromLocalFile(QStringLiteral(MPVQML_EXAMPLES_DIR) + "/" + file));
         QTRY_VERIFY_WITH_TIMEOUT(component.isReady() || component.isError(), 5000);
         QVERIFY2(component.isReady(), qPrintable(component.errorString()));
