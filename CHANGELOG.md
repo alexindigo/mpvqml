@@ -4,6 +4,24 @@ All notable changes to this project are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-12-01
+
+### Tests (2026-12-01)
+
+The screenshot retirement tests now track descriptor-backed writes on libmpv 0.42.
+This restores coverage of screenshot teardown without changing library behavior.
+
+- Update the screenshot retirement fixture (`2e0852b`, PR #5).
+
+### Fixed (2026-11-29)
+
+The production library no longer exports internal implementation symbols,
+including frame-capture helpers and incidental template instantiations. The
+public C++ entry points, QML import `MpvQml 1.0`, and SONAME `libmpvqml.so.0.3`
+are unchanged.
+
+- Restrict the production library's ELF exports to its public interface (`1a134f6`, PR #4).
+
 ## [0.3.1] - 2026-11-27
 
 ### Fixed
