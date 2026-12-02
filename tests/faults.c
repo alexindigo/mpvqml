@@ -7,6 +7,7 @@
 #include <mpv/client.h>
 #include <mpv/render.h>
 #include <pthread.h>
+#include <stdarg.h>
 #include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -54,6 +55,7 @@ static pthread_once_t tls_once = PTHREAD_ONCE_INIT;
 static int tls_error;
 static char watched_path[4096];
 static _Atomic(FILE *) watched_stream;
+static _Thread_local int watched_fd = -1;
 static atomic_uintptr_t last_destroyed_handle;
 static atomic_uintptr_t latest_helper_handle;
 static pthread_mutex_t render_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -194,6 +196,50 @@ FILE *fopen64(const char *path, const char *mode)
     FILE *stream = real_open(path, mode);
     if (watched && stream)
         atomic_store(&watched_stream, stream);
+    return stream;
+}
+
+/* libmpv 0.42+ opens the same screenshot destination with O_CLOEXEC and
+ * then calls fdopen on that thread. Count the open before libc (a FIFO
+ * may block there), and associate its stream with the existing write gate. */
+static int watch_descriptor_open(const char *symbol, const char *path, int oflag, va_list args)
+{
+    int (*real_open)(const char *, int, ...) = required_symbol(symbol);
+    const int watched = (oflag & O_ACCMODE) != O_RDONLY && watch_open(path);
+    const int fd = (oflag & O_CREAT) || ((oflag & O_TMPFILE) == O_TMPFILE)
+        ? real_open(path, oflag, va_arg(args, mode_t)) : real_open(path, oflag);
+    if (watched || fd == watched_fd)
+        watched_fd = watched ? fd : -1;
+    return fd;
+}
+
+int open(const char *path, int oflag, ...)
+{
+    va_list args;
+    va_start(args, oflag);
+    const int fd = watch_descriptor_open("open", path, oflag, args);
+    va_end(args);
+    return fd;
+}
+
+int open64(const char *path, int oflag, ...)
+{
+    va_list args;
+    va_start(args, oflag);
+    const int fd = watch_descriptor_open("open64", path, oflag, args);
+    va_end(args);
+    return fd;
+}
+
+FILE *fdopen(int fd, const char *mode)
+{
+    FILE *(*real_open)(int, const char *) = required_symbol("fdopen");
+    FILE *stream = real_open(fd, mode);
+    if (fd >= 0 && fd == watched_fd) {
+        watched_fd = -1;
+        if (stream)
+            atomic_store(&watched_stream, stream);
+    }
     return stream;
 }
 
